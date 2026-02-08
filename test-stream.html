@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deaf Social Vibes - ASL Live Streaming</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Archivo+Black&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            color: white;
+            text-align: center;
+        }
+        nav {
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            flex-wrap: wrap;
+        }
+        .nav-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #00ffff;
+            text-decoration: none;
+            font-family: 'Archivo Black', sans-serif;
+        }
+        .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+        .nav-links a {
+            color: rgba(255,255,255,0.9);
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        .nav-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(255,0,255,0.2), rgba(0,255,255,0.2));
+            border: 1px solid rgba(255,0,255,0.3);
+            font-weight: 600;
+        }
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            width: 32px;
+            height: 32px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 2px;
+            z-index: 1001;
+        }
+        .hamburger span {
+            display: block;
+            width: 100%;
+            height: 3px;
+            background: #00ffff;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+        .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+        .hamburger.active span:nth-child(2) { opacity: 0; }
+        .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+        .mobile-menu {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 2rem 1.5rem;
+            background: rgba(15, 12, 41, 0.95);
+            backdrop-filter: blur(10px);
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            z-index: 999;
+        }
+        .mobile-menu.active { display: flex; }
+        .mobile-menu a {
+            color: rgba(255,255,255,0.9);
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: 500;
+            padding: 0.75rem 1.5rem;
+            width: 100%;
+            text-align: center;
+            border-radius: 12px;
+        }
+        .mobile-menu .nav-pill {
+            width: 100%;
+            justify-content: center;
+            font-size: 1.2rem;
+            padding: 0.75rem 1.5rem;
+        }
+        @media (max-width: 768px) {
+            nav { padding: 1rem 1.5rem; }
+            .nav-logo { font-size: 1.4rem; }
+            .nav-links { display: none; }
+            .hamburger { display: flex; }
+        }
+        h1 {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: 2.5rem;
+            margin-top: 2rem;
+            background: linear-gradient(135deg, #00ffff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        h2 {
+            font-size: 1.3rem;
+            color: rgba(255,255,255,0.8);
+            margin-top: 0.5rem;
+            font-weight: 400;
+        }
+        .subtitle {
+            color: rgba(255,255,255,0.6);
+            margin-top: 0.5rem;
+            font-size: 1rem;
+        }
+        #video-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+            gap: 20px;
+            padding: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        video {
+            width: 100%;
+            max-height: 80vh;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(0,255,255,0.4);
+            border-radius: 16px;
+            object-fit: cover;
+        }
+        .controls {
+            padding: 2rem;
+            max-width: 800px;
+            margin: 2rem auto;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .controls p {
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 1rem;
+        }
+        textarea {
+            width: 90%;
+            height: 80px;
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            font-size: 0.95rem;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 1rem;
+            font-family: 'Space Grotesk', monospace;
+            resize: vertical;
+        }
+        textarea::placeholder { color: rgba(255,255,255,0.3); }
+        .btn-row { margin-top: 1.5rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+        button {
+            padding: 0.85rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: all 0.3s;
+        }
+        .btn-live {
+            background: linear-gradient(135deg, #ff00ff, #00ffff);
+            color: white;
+            box-shadow: 0 10px 30px rgba(255,0,255,0.3);
+        }
+        .btn-live:hover { transform: scale(1.05); }
+        .btn-view {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        .btn-view:hover { background: rgba(255,255,255,0.2); }
+        .btn-disconnect {
+            background: rgba(255,0,0,0.2);
+            color: #ff6b6b;
+            border: 2px solid rgba(255,0,0,0.3);
+        }
+        .btn-disconnect:hover { background: rgba(255,0,0,0.3); }
+        footer {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding: 2rem;
+            margin-top: 4rem;
+            text-align: center;
+            color: rgba(255,255,255,0.4);
+            font-size: 0.9rem;
+        }
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 20px;
+        }
+        .social-link {
+            color: white;
+            text-decoration: none;
+            font-size: 1.8rem;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        .social-link:hover {
+            transform: scale(1.2) translateY(-5px);
+            filter: drop-shadow(0 5px 15px #ff00ff);
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/" class="nav-logo">DeafSocialVibes</a>
+        <button class="hamburger" aria-label="Toggle menu" onclick="this.classList.toggle('active');document.querySelector('.mobile-menu').classList.toggle('active')">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/events.html" class="nav-pill"><span>🎉</span> Events</a>
+            <a href="/live.html" class="nav-pill"><span>🔴</span> Live Streaming</a>
+        </div>
+        <div class="mobile-menu">
+            <a href="/">Home</a>
+            <a href="/events.html" class="nav-pill"><span>🎉</span> Events</a>
+            <a href="/live.html" class="nav-pill"><span>🔴</span> Live Streaming</a>
+        </div>
+    </nav>
+
+    <h1>LIVE STREAMING</h1>
+    <h2>PURE ASL ROOM: deafvibes-main</h2>
+    <p class="subtitle">Sub-second latency signing. Open in multiple tabs. Go live instantly.</p>
+
+    <div class="controls">
+        <p>Paste your token (from lk token create):</p>
+        <textarea id="tokenInput" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
+        <div class="btn-row">
+            <button class="btn-live" onclick="joinAsPublisher()">GO LIVE (Camera On)</button>
+            <button class="btn-view" onclick="joinAsViewer()">JOIN AS VIEWER</button>
+            <button class="btn-disconnect" onclick="disconnect()">DISCONNECT</button>
+        </div>
+    </div>
+
+    <div id="video-container"></div>
+
+    <footer>
+        <div class="social-links">
+            <a href="https://www.instagram.com/deafsocialvibes/" class="social-link" target="_blank" aria-label="Instagram">📱</a>
+            <a href="#" class="social-link" aria-label="TikTok">🎵</a>
+            <a href="#" class="social-link" aria-label="YouTube">📺</a>
+        </div>
+        <p>&copy; 2026 DeafSocialVibes. Built with love for the deaf community.</p>
+    </footer>
+
+    <script>
+        const PROJECT_URL = 'wss://deafsocialvibes-stpf3v87.livekit.cloud';
+        const ROOM_NAME = 'deafvibes-main';
+
+        let room = null;
+
+        async function connect(isPublisher) {
+            const token = document.getElementById('tokenInput').value.trim();
+            if (!token) {
+                alert('Paste a valid token first!');
+                return;
+            }
+
+            room = new Livekit.Room();
+            await room.connect(PROJECT_URL, token);
+            console.log('Connected to room:', room.name);
+
+            const videoContainer = document.getElementById('video-container');
+            videoContainer.innerHTML = '';
+
+            const attachTrack = (track) => {
+                if (track.kind === 'video') {
+                    const el = track.attach();
+                    videoContainer.appendChild(el);
+                }
+            };
+
+            room.remoteParticipants.forEach(p => {
+                p.tracks.forEach(pub => {
+                    if (pub.isSubscribed && pub.track) attachTrack(pub.track);
+                });
+                p.on('trackSubscribed', attachTrack);
+            });
+
+            room.on('participantConnected', (p) => {
+                p.on('trackSubscribed', attachTrack);
+            });
+
+            room.on('trackSubscribed', (track) => {
+                attachTrack(track);
+            });
+
+            if (isPublisher) {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                stream.getVideoTracks().forEach(track => room.localParticipant.publishTrack(track));
+                const localEl = stream.getVideoTracks()[0].attach();
+                localEl.style.border = '2px solid #ff00ff';
+                videoContainer.appendChild(localEl);
+            }
+        }
+
+        function joinAsPublisher() { connect(true); }
+        function joinAsViewer() { connect(false); }
+        function disconnect() {
+            if (room) room.disconnect();
+            document.getElementById('video-container').innerHTML = '';
+        }
+    </script>
+</body>
+</html>

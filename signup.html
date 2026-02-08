@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Deaf Social Vibes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Archivo+Black&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body { margin: 0; background: linear-gradient(135deg, #0f0c29, #302b63, #24243e); color: #fff; font-family: 'Space Grotesk', sans-serif; min-height: 100vh; }
+        h1, h2 { font-family: 'Archivo Black', sans-serif; color: #00ffff; }
+        nav { position: fixed; top: 0; width: 100%; background: rgba(15, 12, 41, 0.8); backdrop-filter: blur(10px); padding: 20px; z-index: 100; display: flex; justify-content: center; gap: 40px; }
+        nav a { color: #fff; text-decoration: none; font-size: 1.5rem; padding: 10px 30px; border-radius: 50px; background: rgba(255, 255, 255, 0.1); transition: all 0.3s; }
+        nav a:hover { background: rgba(0, 255, 255, 0.3); color: #ff00ff; }
+        .glass-card { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px); border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.2); padding: 40px; max-width: 500px; margin: 120px auto 40px; }
+        .form-group { margin: 15px 0; }
+        .form-group label { display: block; margin-bottom: 6px; font-size: 1rem; color: rgba(255,255,255,0.8); }
+        input { width: 100%; padding: 15px; border-radius: 15px; border: 2px solid transparent; font-size: 1.2rem; background: rgba(255,255,255,0.15); color: #fff; box-sizing: border-box; transition: border-color 0.3s; }
+        input::placeholder { color: rgba(255,255,255,0.5); }
+        input:focus { outline: none; border-color: #00ffff; }
+        input.error { border-color: #ff4444; }
+        .field-error { color: #ff6b6b; font-size: 0.85rem; margin-top: 4px; min-height: 1.2em; }
+        button { width: 100%; padding: 15px; margin: 20px 0 10px; border-radius: 15px; border: none; font-size: 1.3rem; background: linear-gradient(45deg, #ff00ff, #00ffff); color: #000; font-weight: bold; cursor: pointer; transition: all 0.3s; }
+        button:hover { transform: scale(1.05); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        #status { margin-top: 15px; font-size: 1.1rem; padding: 12px; border-radius: 10px; text-align: center; display: none; }
+        #status.success { display: block; background: rgba(0, 255, 157, 0.15); color: #00ff9d; border: 1px solid rgba(0, 255, 157, 0.3); }
+        #status.error { display: block; background: rgba(255, 68, 68, 0.15); color: #ff6b6b; border: 1px solid rgba(255, 68, 68, 0.3); }
+        .password-requirements { font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-top: 4px; }
+        footer { padding: 60px 20px; text-align: center; background: rgba(0,0,0,0.4); }
+        .social-links a { color: #fff; font-size: 2.5rem; margin: 0 20px; transition: color 0.3s; }
+        .social-links a:hover { color: #00ffff; }
+        @media (max-width: 600px) {
+            nav { gap: 10px; padding: 15px 10px; flex-wrap: wrap; }
+            nav a { font-size: 1rem; padding: 8px 16px; }
+            .glass-card { margin: 100px 15px 30px; padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/events.html">Events</a>
+        <a href="/live.html">Live</a>
+        <a href="/dashboard.html">Profile</a>
+    </nav>
+
+    <div class="glass-card">
+        <h1>SIGN UP</h1>
+        <p style="color: rgba(255,255,255,0.7); margin-bottom: 20px;">Join the Deaf Social Vibes community</p>
+
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="Choose a username" autocomplete="username" maxlength="30">
+            <div class="field-error" id="username-error"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="Your email address" autocomplete="email">
+            <div class="field-error" id="email-error"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Create a password" autocomplete="new-password">
+            <div class="field-error" id="password-error"></div>
+            <div class="password-requirements">At least 6 characters</div>
+        </div>
+
+        <button id="signup-btn" onclick="signUp()">CREATE ACCOUNT</button>
+
+        <p style="font-size: 1.2rem; text-align: center;">Already have one? <a href="login.html" style="color:#00ffff;">Log In</a></p>
+        <div id="status"></div>
+    </div>
+
+    <footer>
+        <div class="social-links">
+            <a href="https://instagram.com/deafsocialvibes" target="_blank"><i class="fab fa-instagram"></i></a>
+            <a href="https://tiktok.com/@deafsocialvibes" target="_blank"><i class="fab fa-tiktok"></i></a>
+            <a href="https://youtube.com/@deafsocialvibes" target="_blank"><i class="fab fa-youtube"></i></a>
+        </div>
+        <p>DeafSocialVibes.com &copy; 2026 | Las Vegas Vibes | Made by the Community, for the Community</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const supabase = window.supabase.createClient(
+            'https://taaxjuqknnkoxwaejnyd.supabase.co',
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRhYXhqdXFrbm5rb3h3YWVqbnlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA1NjA5MTUsImV4cCI6MjA4NjEzNjkxNX0.9ICTa4KLni2mCAhV-MWsHX8g15ghYVrmZaWL7nT1hQc'
+        );
+
+        // Check if already logged in
+        (async () => {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) window.location.href = 'dashboard.html';
+        })();
+
+        function showStatus(msg, isError) {
+            const el = document.getElementById('status');
+            el.textContent = msg;
+            el.className = isError ? 'error' : 'success';
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.field-error').forEach(el => el.textContent = '');
+            document.querySelectorAll('input').forEach(el => el.classList.remove('error'));
+        }
+
+        function setFieldError(fieldId, msg) {
+            document.getElementById(fieldId).classList.add('error');
+            document.getElementById(fieldId + '-error').textContent = msg;
+        }
+
+        function validate() {
+            clearErrors();
+            let valid = true;
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!username) { setFieldError('username', 'Username is required'); valid = false; }
+            else if (username.length < 3) { setFieldError('username', 'Must be at least 3 characters'); valid = false; }
+            else if (!/^[a-zA-Z0-9_]+$/.test(username)) { setFieldError('username', 'Only letters, numbers, and underscores'); valid = false; }
+
+            if (!email) { setFieldError('email', 'Email is required'); valid = false; }
+            else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setFieldError('email', 'Enter a valid email'); valid = false; }
+
+            if (!password) { setFieldError('password', 'Password is required'); valid = false; }
+            else if (password.length < 6) { setFieldError('password', 'Must be at least 6 characters'); valid = false; }
+
+            return valid;
+        }
+
+        async function signUp() {
+            if (!validate()) return;
+
+            const btn = document.getElementById('signup-btn');
+            btn.disabled = true;
+            btn.textContent = 'CREATING ACCOUNT...';
+
+            const username = document.getElementById('username').value.trim().toLowerCase();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            try {
+                // Sign up with Supabase auth
+                const { data, error } = await supabase.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        data: { username: username }
+                    }
+                });
+
+                if (error) {
+                    showStatus(error.message, true);
+                    btn.disabled = false;
+                    btn.textContent = 'CREATE ACCOUNT';
+                    return;
+                }
+
+                // Create profile in the profiles table
+                if (data.user) {
+                    const { error: profileError } = await supabase.from('profiles').upsert({
+                        id: data.user.id,
+                        username: username
+                    });
+
+                    if (profileError) {
+                        console.warn('Profile creation note:', profileError.message);
+                    }
+                }
+
+                // Try auto-login
+                const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
+
+                if (loginError) {
+                    // If auto-login fails (e.g., email confirmation required), show success and direct to login
+                    showStatus('Account created! Check your email to confirm, then log in.', false);
+                    btn.disabled = false;
+                    btn.textContent = 'CREATE ACCOUNT';
+                    return;
+                }
+
+                showStatus('Account created! Redirecting...', false);
+                setTimeout(() => window.location.href = 'dashboard.html', 1000);
+
+            } catch (err) {
+                showStatus('Something went wrong. Please try again.', true);
+                btn.disabled = false;
+                btn.textContent = 'CREATE ACCOUNT';
+            }
+        }
+
+        // Allow Enter key to submit
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') signUp();
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In - Deaf Social Vibes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Archivo+Black&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body { margin: 0; background: linear-gradient(135deg, #0f0c29, #302b63, #24243e); color: #fff; font-family: 'Space Grotesk', sans-serif; min-height: 100vh; }
+        h1, h2 { font-family: 'Archivo Black', sans-serif; color: #00ffff; }
+        nav { position: fixed; top: 0; width: 100%; background: rgba(15, 12, 41, 0.8); backdrop-filter: blur(10px); padding: 20px; z-index: 100; display: flex; justify-content: center; gap: 40px; }
+        nav a { color: #fff; text-decoration: none; font-size: 1.5rem; padding: 10px 30px; border-radius: 50px; background: rgba(255, 255, 255, 0.1); transition: all 0.3s; }
+        nav a:hover { background: rgba(0, 255, 255, 0.3); color: #ff00ff; }
+        .glass-card { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px); border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.2); padding: 40px; max-width: 500px; margin: 120px auto 40px; }
+        .form-group { margin: 15px 0; }
+        .form-group label { display: block; margin-bottom: 6px; font-size: 1rem; color: rgba(255,255,255,0.8); }
+        input { width: 100%; padding: 15px; border-radius: 15px; border: 2px solid transparent; font-size: 1.2rem; background: rgba(255,255,255,0.15); color: #fff; box-sizing: border-box; transition: border-color 0.3s; }
+        input::placeholder { color: rgba(255,255,255,0.5); }
+        input:focus { outline: none; border-color: #00ffff; }
+        input.error { border-color: #ff4444; }
+        .field-error { color: #ff6b6b; font-size: 0.85rem; margin-top: 4px; min-height: 1.2em; }
+        button { width: 100%; padding: 15px; margin: 10px 0; border-radius: 15px; border: none; font-size: 1.3rem; background: linear-gradient(45deg, #ff00ff, #00ffff); color: #000; font-weight: bold; cursor: pointer; transition: all 0.3s; }
+        button:hover { transform: scale(1.05); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .btn-secondary { background: rgba(255,255,255,0.15); color: #fff; font-size: 1rem; border: 1px solid rgba(255,255,255,0.3); }
+        .btn-secondary:hover { background: rgba(255,255,255,0.25); }
+        #status { margin-top: 15px; font-size: 1.1rem; padding: 12px; border-radius: 10px; text-align: center; display: none; }
+        #status.success { display: block; background: rgba(0, 255, 157, 0.15); color: #00ff9d; border: 1px solid rgba(0, 255, 157, 0.3); }
+        #status.error { display: block; background: rgba(255, 68, 68, 0.15); color: #ff6b6b; border: 1px solid rgba(255, 68, 68, 0.3); }
+        #status.info { display: block; background: rgba(0, 255, 255, 0.1); color: #00ffff; border: 1px solid rgba(0, 255, 255, 0.3); }
+        .code-inputs { display: flex; gap: 8px; justify-content: center; margin: 20px 0; }
+        .code-inputs input { width: 50px; height: 60px; text-align: center; font-size: 1.8rem; font-weight: bold; padding: 5px; letter-spacing: 0; background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.3); }
+        .code-inputs input:focus { border-color: #00ffff; background: rgba(0, 255, 255, 0.1); }
+        .divider { display: flex; align-items: center; gap: 15px; margin: 20px 0; color: rgba(255,255,255,0.4); }
+        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.2); }
+        .hidden { display: none; }
+        footer { padding: 60px 20px; text-align: center; background: rgba(0,0,0,0.4); }
+        .social-links a { color: #fff; font-size: 2.5rem; margin: 0 20px; transition: color 0.3s; }
+        .social-links a:hover { color: #00ffff; }
+        @media (max-width: 600px) {
+            nav { gap: 10px; padding: 15px 10px; flex-wrap: wrap; }
+            nav a { font-size: 1rem; padding: 8px 16px; }
+            .glass-card { margin: 100px 15px 30px; padding: 25px; }
+            .code-inputs input { width: 42px; height: 52px; font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/events.html">Events</a>
+        <a href="/live.html">Live</a>
+        <a href="/dashboard.html">Profile</a>
+    </nav>
+
+    <!-- Step 1: Enter Email -->
+    <div class="glass-card" id="step-email">
+        <h1>LOG IN</h1>
+        <p style="color: rgba(255,255,255,0.7); margin-bottom: 20px;">We'll send a 6-digit code to your email</p>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="Your email address" autocomplete="email">
+            <div class="field-error" id="email-error"></div>
+        </div>
+
+        <button id="send-code-btn" onclick="sendCode()">SEND CODE</button>
+
+        <div class="divider">or</div>
+
+        <button class="btn-secondary" onclick="showPasswordLogin()">LOG IN WITH PASSWORD</button>
+
+        <p style="font-size: 1.2rem; text-align: center; margin-top: 15px;">
+            New here? <a href="signup.html" style="color:#00ffff;">Sign Up</a>
+        </p>
+        <div id="status"></div>
+    </div>
+
+    <!-- Step 2: Enter 6-Digit Code -->
+    <div class="glass-card hidden" id="step-code">
+        <h1>ENTER CODE</h1>
+        <p style="color: rgba(255,255,255,0.7); margin-bottom: 10px;">
+            Check your email for a 6-digit code
+        </p>
+        <p style="color: #00ffff; font-size: 1.1rem; margin-bottom: 20px;" id="sent-to-email"></p>
+
+        <div class="code-inputs" id="code-inputs">
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="0">
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="1">
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="2">
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="3">
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="4">
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="5">
+        </div>
+
+        <button id="verify-btn" onclick="verifyCode()">VERIFY & LOG IN</button>
+
+        <button class="btn-secondary" onclick="sendCode()" id="resend-btn">RESEND CODE</button>
+
+        <button class="btn-secondary" onclick="backToEmail()" style="margin-top: 5px;">BACK</button>
+
+        <div id="status-code"></div>
+    </div>
+
+    <!-- Password Login (alternative) -->
+    <div class="glass-card hidden" id="step-password">
+        <h1>LOG IN</h1>
+        <p style="color: rgba(255,255,255,0.7); margin-bottom: 20px;">Log in with your password</p>
+
+        <div class="form-group">
+            <label for="pw-email">Email</label>
+            <input type="email" id="pw-email" placeholder="Your email address" autocomplete="email">
+            <div class="field-error" id="pw-email-error"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="pw-password">Password</label>
+            <input type="password" id="pw-password" placeholder="Your password" autocomplete="current-password">
+            <div class="field-error" id="pw-password-error"></div>
+        </div>
+
+        <button id="pw-login-btn" onclick="passwordLogin()">LOG IN</button>
+
+        <button class="btn-secondary" onclick="backToEmail()">USE CODE INSTEAD</button>
+
+        <p style="font-size: 1.2rem; text-align: center; margin-top: 15px;">
+            New here? <a href="signup.html" style="color:#00ffff;">Sign Up</a>
+        </p>
+        <div id="status-password"></div>
+    </div>
+
+    <footer>
+        <div class="social-links">
+            <a href="https://instagram.com/deafsocialvibes" target="_blank"><i class="fab fa-instagram"></i></a>
+            <a href="https://tiktok.com/@deafsocialvibes" target="_blank"><i class="fab fa-tiktok"></i></a>
+            <a href="https://youtube.com/@deafsocialvibes" target="_blank"><i class="fab fa-youtube"></i></a>
+        </div>
+        <p>DeafSocialVibes.com &copy; 2026 | Las Vegas Vibes | Made by the Community</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const supabase = window.supabase.createClient(
+            'https://taaxjuqknnkoxwaejnyd.supabase.co',
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRhYXhqdXFrbm5rb3h3YWVqbnlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA1NjA5MTUsImV4cCI6MjA4NjEzNjkxNX0.9ICTa4KLni2mCAhV-MWsHX8g15ghYVrmZaWL7nT1hQc'
+        );
+
+        let currentEmail = '';
+
+        // Check if already logged in
+        (async () => {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) window.location.href = 'dashboard.html';
+        })();
+
+        function showStatus(containerId, msg, type) {
+            const el = document.getElementById(containerId);
+            el.textContent = msg;
+            el.className = type;
+            el.style.display = 'block';
+        }
+
+        function hideStatus(containerId) {
+            document.getElementById(containerId).style.display = 'none';
+        }
+
+        // Step 1: Send OTP code
+        async function sendCode() {
+            const email = document.getElementById('email').value.trim();
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                document.getElementById('email-error').textContent = 'Enter a valid email';
+                document.getElementById('email').classList.add('error');
+                return;
+            }
+            document.getElementById('email-error').textContent = '';
+            document.getElementById('email').classList.remove('error');
+
+            const btn = document.getElementById('send-code-btn');
+            btn.disabled = true;
+            btn.textContent = 'SENDING CODE...';
+            hideStatus('status');
+
+            try {
+                const { error } = await supabase.auth.signInWithOtp({ email });
+
+                if (error) {
+                    showStatus('status', error.message, 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'SEND CODE';
+                    return;
+                }
+
+                currentEmail = email;
+                document.getElementById('sent-to-email').textContent = email;
+
+                // Show code step
+                document.getElementById('step-email').classList.add('hidden');
+                document.getElementById('step-code').classList.remove('hidden');
+                hideStatus('status-code');
+
+                // Focus first code input
+                document.querySelector('#code-inputs input[data-index="0"]').focus();
+
+            } catch (err) {
+                showStatus('status', 'Something went wrong. Please try again.', 'error');
+            }
+            btn.disabled = false;
+            btn.textContent = 'SEND CODE';
+        }
+
+        // Step 2: Verify OTP code
+        async function verifyCode() {
+            const inputs = document.querySelectorAll('#code-inputs input');
+            let code = '';
+            inputs.forEach(inp => code += inp.value);
+
+            if (code.length !== 6 || !/^\d{6}$/.test(code)) {
+                showStatus('status-code', 'Enter all 6 digits', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('verify-btn');
+            btn.disabled = true;
+            btn.textContent = 'VERIFYING...';
+            hideStatus('status-code');
+
+            try {
+                const { data, error } = await supabase.auth.verifyOtp({
+                    email: currentEmail,
+                    token: code,
+                    type: 'email'
+                });
+
+                if (error) {
+                    showStatus('status-code', error.message, 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'VERIFY & LOG IN';
+                    return;
+                }
+
+                showStatus('status-code', 'Logged in! Redirecting...', 'success');
+                setTimeout(() => window.location.href = 'dashboard.html', 800);
+
+            } catch (err) {
+                showStatus('status-code', 'Verification failed. Try again.', 'error');
+                btn.disabled = false;
+                btn.textContent = 'VERIFY & LOG IN';
+            }
+        }
+
+        // Password login (alternative)
+        async function passwordLogin() {
+            const email = document.getElementById('pw-email').value.trim();
+            const password = document.getElementById('pw-password').value;
+
+            document.getElementById('pw-email-error').textContent = '';
+            document.getElementById('pw-password-error').textContent = '';
+            document.getElementById('pw-email').classList.remove('error');
+            document.getElementById('pw-password').classList.remove('error');
+
+            let valid = true;
+            if (!email) { document.getElementById('pw-email-error').textContent = 'Email required'; document.getElementById('pw-email').classList.add('error'); valid = false; }
+            if (!password) { document.getElementById('pw-password-error').textContent = 'Password required'; document.getElementById('pw-password').classList.add('error'); valid = false; }
+            if (!valid) return;
+
+            const btn = document.getElementById('pw-login-btn');
+            btn.disabled = true;
+            btn.textContent = 'LOGGING IN...';
+            hideStatus('status-password');
+
+            try {
+                const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+                if (error) {
+                    showStatus('status-password', error.message, 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'LOG IN';
+                    return;
+                }
+                showStatus('status-password', 'Logged in! Redirecting...', 'success');
+                setTimeout(() => window.location.href = 'dashboard.html', 800);
+            } catch (err) {
+                showStatus('status-password', 'Something went wrong.', 'error');
+                btn.disabled = false;
+                btn.textContent = 'LOG IN';
+            }
+        }
+
+        // Navigation between steps
+        function showPasswordLogin() {
+            document.getElementById('step-email').classList.add('hidden');
+            document.getElementById('step-code').classList.add('hidden');
+            document.getElementById('step-password').classList.remove('hidden');
+            // Pre-fill email if user already typed it
+            const email = document.getElementById('email').value.trim();
+            if (email) document.getElementById('pw-email').value = email;
+        }
+
+        function backToEmail() {
+            document.getElementById('step-email').classList.remove('hidden');
+            document.getElementById('step-code').classList.add('hidden');
+            document.getElementById('step-password').classList.add('hidden');
+        }
+
+        // Code input behavior: auto-advance, paste support
+        const codeInputs = document.querySelectorAll('#code-inputs input');
+        codeInputs.forEach((input, idx) => {
+            input.addEventListener('input', (e) => {
+                const val = e.target.value;
+                if (val && idx < 5) {
+                    codeInputs[idx + 1].focus();
+                }
+                // Auto-verify when all 6 digits entered
+                if (idx === 5 && val) {
+                    let code = '';
+                    codeInputs.forEach(inp => code += inp.value);
+                    if (code.length === 6 && /^\d{6}$/.test(code)) {
+                        verifyCode();
+                    }
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !input.value && idx > 0) {
+                    codeInputs[idx - 1].focus();
+                }
+                if (e.key === 'Enter') {
+                    verifyCode();
+                }
+            });
+
+            // Handle paste of full code
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const pasted = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+                if (pasted.length === 6) {
+                    pasted.split('').forEach((ch, i) => {
+                        codeInputs[i].value = ch;
+                    });
+                    codeInputs[5].focus();
+                    verifyCode();
+                }
+            });
+        });
+
+        // Enter key on email input
+        document.getElementById('email').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') sendCode();
+        });
+
+        // Enter key on password inputs
+        ['pw-email', 'pw-password'].forEach(id => {
+            document.getElementById(id).addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') passwordLogin();
+            });
+        });
+    </script>
+</body>
+</html>

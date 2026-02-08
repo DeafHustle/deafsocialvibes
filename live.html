@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Live - Deaf Social Vibes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Archivo+Black&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #fff;
+            font-family: 'Space Grotesk', sans-serif;
+            min-height: 100vh;
+        }
+        h1, h2 { font-family: 'Archivo Black', sans-serif; color: #00ffff; }
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(15, 12, 41, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+        }
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 1.5rem;
+            padding: 10px 30px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+        nav a:hover { background: rgba(0, 255, 255, 0.3); color: #ff00ff; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 40px;
+            max-width: 500px;
+            margin: 100px auto 40px;
+            text-align: center;
+        }
+        button {
+            padding: 15px 40px;
+            margin: 10px;
+            border-radius: 15px;
+            border: none;
+            font-size: 1.2rem;
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover { transform: scale(1.05); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .btn-disconnect { background: linear-gradient(45deg, #ff4444, #ff6b6b); }
+        .btn-viewer { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+        .btn-viewer:hover { background: rgba(255,255,255,0.3); }
+        #video-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            min-height: 50vh;
+            padding: 10px;
+        }
+        #video-container video {
+            width: 100%;
+            height: 100%;
+            min-height: 300px;
+            object-fit: contain;
+            background: #000;
+            border-radius: 12px;
+        }
+        .local-video {
+            transform: scaleX(-1);
+            border: 3px solid #ff00ff;
+        }
+        .controls {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+        }
+        .controls button {
+            width: auto;
+            padding: 15px 40px;
+            margin: 10px;
+        }
+        .live-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: #ff0040;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            animation: pulse-live 2s ease-in-out infinite;
+        }
+        @keyframes pulse-live {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .tips {
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            margin: 20px auto;
+            max-width: 90%;
+            border-radius: 20px;
+            text-align: center;
+        }
+        .tips ul { text-align: left; max-width: 400px; margin: 10px auto; }
+        .tips li { margin: 8px 0; }
+        #stream-status {
+            text-align: center;
+            padding: 10px;
+            font-size: 1.1rem;
+            min-height: 2em;
+        }
+        #stream-status.connected { color: #00ff9d; }
+        #stream-status.error { color: #ff6b6b; }
+        #stream-status.connecting { color: #00ffff; }
+        footer {
+            padding: 60px 20px;
+            text-align: center;
+            background: rgba(0,0,0,0.4);
+        }
+        .social-links a {
+            color: #fff;
+            font-size: 2.5rem;
+            margin: 0 20px;
+            transition: color 0.3s;
+        }
+        .social-links a:hover { color: #00ffff; }
+        @media (max-width: 600px) {
+            nav { gap: 10px; padding: 15px 10px; flex-wrap: wrap; }
+            nav a { font-size: 1rem; padding: 8px 16px; }
+            .controls button { padding: 12px 25px; font-size: 1rem; margin: 5px; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/events.html">Events</a>
+        <a href="/live.html">Live</a>
+        <a href="/dashboard.html">Profile</a>
+    </nav>
+
+    <div style="padding-top: 80px; text-align: center;">
+        <h1>DEAF SOCIAL VIBES</h1>
+        <h2>LIVE: <span id="room-name"></span></h2>
+    </div>
+
+    <div id="stream-status"></div>
+
+    <div class="tips" id="tips-section">
+        <h2>ASL STREAMING TIPS</h2>
+        <ul>
+            <li>Landscape mode = maximum signing space</li>
+            <li>Good front lighting + dark background</li>
+            <li>Waist-up framing for clear signs</li>
+            <li>Steady device or tripod for clean video</li>
+        </ul>
+    </div>
+
+    <div class="controls" id="controls-pre">
+        <button onclick="goLive()" id="btn-golive">GO LIVE</button>
+        <button class="btn-viewer" onclick="joinAsViewer()" id="btn-viewer">VIEW ONLY</button>
+    </div>
+
+    <div class="controls" id="controls-live" style="display:none;">
+        <span class="live-badge" id="live-badge" style="display:none;">LIVE</span>
+        <button class="btn-disconnect" onclick="disconnect()">DISCONNECT</button>
+    </div>
+
+    <div id="video-container"></div>
+
+    <footer>
+        <div class="social-links">
+            <a href="https://instagram.com/deafsocialvibes" target="_blank"><i class="fab fa-instagram"></i></a>
+            <a href="https://tiktok.com/@deafsocialvibes" target="_blank"><i class="fab fa-tiktok"></i></a>
+            <a href="https://youtube.com/@deafsocialvibes" target="_blank"><i class="fab fa-youtube"></i></a>
+        </div>
+        <p>DeafSocialVibes.com &copy; 2026 | Las Vegas Vibes | Made by the Community</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const supabase = window.supabase.createClient(
+            'https://taaxjuqknnkoxwaejnyd.supabase.co',
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRhYXhqdXFrbm5rb3h3YWVqbnlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA1NjA5MTUsImV4cCI6MjA4NjEzNjkxNX0.9ICTa4KLni2mCAhV-MWsHX8g15ghYVrmZaWL7nT1hQc'
+        );
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const ROOM_NAME = urlParams.get('room') || 'deafvibes-main';
+        document.getElementById('room-name').textContent = '@' + ROOM_NAME;
+
+        let room = null;
+
+        function setStatus(msg, type) {
+            const el = document.getElementById('stream-status');
+            el.textContent = msg;
+            el.className = type || '';
+        }
+
+        function showLiveUI() {
+            document.getElementById('controls-pre').style.display = 'none';
+            document.getElementById('controls-live').style.display = 'block';
+            document.getElementById('tips-section').style.display = 'none';
+        }
+
+        function showPreUI() {
+            document.getElementById('controls-pre').style.display = 'block';
+            document.getElementById('controls-live').style.display = 'none';
+            document.getElementById('tips-section').style.display = 'block';
+            document.getElementById('live-badge').style.display = 'none';
+        }
+
+        async function getToken(roomName, identity, canPublish) {
+            const res = await fetch(`/api/token?room=${encodeURIComponent(roomName)}&identity=${encodeURIComponent(identity)}&canPublish=${canPublish}`);
+            if (!res.ok) {
+                const text = await res.text();
+                let errMsg = 'Failed to get stream access';
+                try { errMsg = JSON.parse(text).error || errMsg; } catch(e) {}
+                throw new Error(errMsg);
+            }
+            const data = await res.json();
+            if (data.error) throw new Error(data.error);
+            return data;
+        }
+
+        function attachTrack(track, participant) {
+            if (track.kind === 'video') {
+                const el = track.attach();
+                el.playsInline = true;
+                el.muted = true;
+                el.style.width = '100%';
+                el.style.minHeight = '300px';
+                el.style.objectFit = 'contain';
+                el.style.background = '#000';
+                el.style.borderRadius = '12px';
+                el.dataset.participantId = participant.identity;
+                document.getElementById('video-container').appendChild(el);
+            }
+        }
+
+        function detachParticipantTracks(identity) {
+            const container = document.getElementById('video-container');
+            container.querySelectorAll(`[data-participant-id="${identity}"]`).forEach(el => el.remove());
+        }
+
+        async function goLive() {
+            const btn = document.getElementById('btn-golive');
+            btn.disabled = true;
+            btn.textContent = 'CONNECTING...';
+            setStatus('Checking login...', 'connecting');
+
+            try {
+                // Check if user is logged in
+                const { data: { user } } = await supabase.auth.getUser();
+                if (!user) {
+                    setStatus('', '');
+                    btn.disabled = false;
+                    btn.textContent = 'GO LIVE';
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                // Get username for identity
+                let identity = ROOM_NAME;
+                setStatus('Setting up stream...', 'connecting');
+
+                // Get token from server
+                const tokenData = await getToken(ROOM_NAME, identity, true);
+                const wsUrl = tokenData.url;
+
+                // Connect to LiveKit room
+                room = new Livekit.Room({
+                    adaptiveStream: true,
+                    dynacast: true,
+                });
+
+                // Set up event handlers before connecting
+                room.on('trackSubscribed', (track, publication, participant) => {
+                    attachTrack(track, participant);
+                });
+
+                room.on('trackUnsubscribed', (track, publication, participant) => {
+                    track.detach().forEach(el => el.remove());
+                });
+
+                room.on('participantDisconnected', (participant) => {
+                    detachParticipantTracks(participant.identity);
+                });
+
+                room.on('disconnected', () => {
+                    setStatus('Disconnected', '');
+                    showPreUI();
+                    document.getElementById('video-container').innerHTML = '';
+                });
+
+                setStatus('Connecting to room...', 'connecting');
+                await room.connect(wsUrl, tokenData.token);
+
+                // Enable camera (video only, audio disabled for ASL)
+                setStatus('Starting camera...', 'connecting');
+                await room.localParticipant.setCameraEnabled(true);
+                await room.localParticipant.setMicrophoneEnabled(false);
+
+                // Attach local video
+                room.localParticipant.videoTrackPublications.forEach((publication) => {
+                    if (publication.track) {
+                        const el = publication.track.attach();
+                        el.playsInline = true;
+                        el.muted = true;
+                        el.classList.add('local-video');
+                        el.style.width = '100%';
+                        el.style.minHeight = '300px';
+                        el.style.objectFit = 'contain';
+                        el.style.background = '#000';
+                        el.style.borderRadius = '12px';
+                        document.getElementById('video-container').appendChild(el);
+                    }
+                });
+
+                showLiveUI();
+                document.getElementById('live-badge').style.display = 'inline-block';
+                setStatus('You are LIVE!', 'connected');
+
+            } catch (err) {
+                console.error('Go live error:', err);
+                setStatus(err.message || 'Failed to start stream', 'error');
+                btn.disabled = false;
+                btn.textContent = 'GO LIVE';
+            }
+        }
+
+        async function joinAsViewer() {
+            const btn = document.getElementById('btn-viewer');
+            btn.disabled = true;
+            btn.textContent = 'JOINING...';
+            setStatus('Joining stream...', 'connecting');
+
+            try {
+                const identity = 'viewer_' + Date.now();
+                const tokenData = await getToken(ROOM_NAME, identity, false);
+                const wsUrl = tokenData.url;
+
+                room = new Livekit.Room({
+                    adaptiveStream: true,
+                    dynacast: true,
+                });
+
+                room.on('trackSubscribed', (track, publication, participant) => {
+                    attachTrack(track, participant);
+                });
+
+                room.on('trackUnsubscribed', (track, publication, participant) => {
+                    track.detach().forEach(el => el.remove());
+                });
+
+                room.on('participantDisconnected', (participant) => {
+                    detachParticipantTracks(participant.identity);
+                });
+
+                room.on('disconnected', () => {
+                    setStatus('Disconnected', '');
+                    showPreUI();
+                    document.getElementById('video-container').innerHTML = '';
+                });
+
+                await room.connect(wsUrl, tokenData.token);
+
+                // Attach any existing remote tracks
+                room.remoteParticipants.forEach((participant) => {
+                    participant.trackPublications.forEach((publication) => {
+                        if (publication.track) {
+                            attachTrack(publication.track, participant);
+                        }
+                    });
+                });
+
+                showLiveUI();
+                const numParticipants = room.remoteParticipants.size;
+                if (numParticipants > 0) {
+                    setStatus('Watching stream', 'connected');
+                } else {
+                    setStatus('Waiting for streamer to go live...', 'connecting');
+                }
+
+            } catch (err) {
+                console.error('Viewer error:', err);
+                setStatus(err.message || 'Failed to join stream', 'error');
+                btn.disabled = false;
+                btn.textContent = 'VIEW ONLY';
+            }
+        }
+
+        function disconnect() {
+            if (room) {
+                room.disconnect();
+                room = null;
+            }
+            document.getElementById('video-container').innerHTML = '';
+            showPreUI();
+            setStatus('Disconnected', '');
+
+            // Reset buttons
+            document.getElementById('btn-golive').disabled = false;
+            document.getElementById('btn-golive').textContent = 'GO LIVE';
+            document.getElementById('btn-viewer').disabled = false;
+            document.getElementById('btn-viewer').textContent = 'VIEW ONLY';
+        }
+    </script>
+</body>
+</html>
